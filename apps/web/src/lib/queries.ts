@@ -70,14 +70,21 @@ export async function getSocialLinks(): Promise<ISocialLink[]> {
   )
 }
 
-export async function getRecentBlogs(): Promise<IRecentBlog[]> {
+const blogFields = `_id, title, gist, link, create_at`
+
+export async function getRecentBlogs(limit = 2): Promise<IRecentBlog[]> {
+  return sanityClient.fetch(
+    `*[_type == "recentBlog" && show == true] | order(create_at desc)[0...$limit] {
+      ${blogFields}
+    }`,
+    {limit},
+  )
+}
+
+export async function getBlogs(): Promise<IRecentBlog[]> {
   return sanityClient.fetch(
     `*[_type == "recentBlog" && show == true] | order(create_at desc) {
-      _id,
-      title,
-      gist,
-      link,
-      create_at
+      ${blogFields}
     }`,
   )
 }

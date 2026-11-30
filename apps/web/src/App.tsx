@@ -1,10 +1,12 @@
 import {useQuery} from '@tanstack/react-query'
-import {Blocks, Projector, GitMerge} from 'lucide-react'
+import {Blocks, Projector, GitMerge, ArrowRight} from 'lucide-react'
+import {Link} from 'react-router-dom'
 import Navbar from '@components/navbar'
 import ExperienceSection from '@components/experience-section'
 import ProjectsBento from '@components/projects-bento'
 import BlogCard from '@components/blog-card'
 import Footer from '@components/footer'
+import {Button} from '@components/ui/button'
 import {getProjects, getSocialLinks, getRecentBlogs, getOpenSourceContributions, type IProject, type ISocialLink, type IRecentBlog, type IOpenSource} from '@lib/queries'
 import {getIcon} from '@lib/icon-registry'
 import {useEffect, useMemo, useState} from 'react'
@@ -32,7 +34,7 @@ function App() {
 
   const {data: recentBlogs = [], isLoading: blogsLoading} = useQuery<IRecentBlog[]>({
     queryKey: ['recentBlogs'],
-    queryFn: getRecentBlogs,
+    queryFn: () => getRecentBlogs(),
   })
 
   const {data: openSourceContributions = [], isLoading: openSourceLoading} = useQuery<IOpenSource[]>({
@@ -212,17 +214,21 @@ function App() {
             <Blocks className="w-5 h-5" />
             Recent Blog
           </h2>
+          <Button variant="outline" asChild size="sm" className="rounded-none border border-dashed border-border text-xs font-bold">
+            <Link to="/blogs">All blogs <ArrowRight size={14} aria-hidden="true" /></Link>
+          </Button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
           {blogsLoading
-            ? Array.from({length: 4}).map((_, i) => <SkeletonCard key={i} />)
-            : recentBlogs.map((blog) => (
+            ? Array.from({length: 2}).map((_, i) => <SkeletonCard key={i} />)
+            : recentBlogs.map((blog, index) => (
                 <BlogCard
                   key={blog._id}
                   blog_title={blog.title}
                   gist={blog.gist}
                   link={blog.link}
                   create_at={blog.create_at}
+                  index={index}
                 />
               ))}
         </div>

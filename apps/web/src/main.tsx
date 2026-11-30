@@ -7,6 +7,7 @@ import { ThemeProvider } from "@context/index";
 
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 import {ProjectsPage, ProjectPage, NotFoundPage, RouteFocus} from "./components/project-pages";
+import {BlogsPage} from "./components/blog-pages";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/" element={<App />} />
             <Route path="/project" element={<ProjectsPage />} />
             <Route path="/project/:projectName" element={<ProjectPage />} />
+            <Route path="/blogs" element={<BlogsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>

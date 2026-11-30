@@ -42,6 +42,7 @@ export default function Navbar() {
         <nav aria-label="Main navigation" className="flex gap-3 font-mono text-xs">
           <NavLink to="/" end className={({isActive}) => isActive ? 'underline underline-offset-4 font-bold' : 'hover:underline'}>Home</NavLink>
           <NavLink to="/project" className={({isActive}) => isActive ? 'underline underline-offset-4 font-bold' : 'hover:underline'}>Projects</NavLink>
+          <NavLink to="/blogs" className={({isActive}) => isActive ? 'underline underline-offset-4 font-bold' : 'hover:underline'}>Blogs</NavLink>
         </nav>
         <ThemeToggle />
       </div>
