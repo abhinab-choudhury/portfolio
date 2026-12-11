@@ -1,0 +1,1 @@
+pnpm exec turbo run lint check-types test --filter=web --filter=tui --filter=@repo/api --filter=@repo/icons

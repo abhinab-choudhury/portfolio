@@ -1,20 +1,20 @@
-import {useCallback, useRef} from 'react'
-import type {Theme} from './use-theme'
+import { useCallback, useRef } from "react";
+import type { Theme } from "./use-theme";
 
-const TRANSITION_DURATION = 500
-const OVERLAY_ID = 'theme-transition-overlay'
+const TRANSITION_DURATION = 500;
+const OVERLAY_ID = "theme-transition-overlay";
 
 // Approximate background colors matching CSS :root / .dark values.
 // Used only by the fallback overlay — the View Transition API snapshots the
 // real painted frame, so these aren't needed there.
 const THEME_COLORS: Record<Theme, string> = {
-  light: 'oklch(0.9818 0.0054 95.0986)',
-  dark: 'oklch(0.2679 0.0036 106.6427)',
-}
+  light: "oklch(0.9818 0.0054 95.0986)",
+  dark: "oklch(0.2679 0.0036 106.6427)",
+};
 
 /** True when the user prefers reduced motion. */
 function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -27,8 +27,8 @@ function maxRadius(x: number, y: number): number {
     [window.innerWidth, 0],
     [0, window.innerHeight],
     [window.innerWidth, window.innerHeight],
-  ]
-  return Math.max(...corners.map(([cx, cy]) => Math.hypot(cx - x, cy - y)))
+  ];
+  return Math.max(...corners.map(([cx, cy]) => Math.hypot(cx - x, cy - y)));
 }
 
 /**
@@ -36,17 +36,17 @@ function maxRadius(x: number, y: number): number {
  * `::view-transition-new(root)` animation can reference the click point.
  */
 function setTransitionCoords(x: number, y: number, r: number): void {
-  const root = document.documentElement
-  root.style.setProperty('--x', `${x}px`)
-  root.style.setProperty('--y', `${y}px`)
-  root.style.setProperty('--r', `${r}px`)
+  const root = document.documentElement;
+  root.style.setProperty("--x", `${x}px`);
+  root.style.setProperty("--y", `${y}px`);
+  root.style.setProperty("--r", `${r}px`);
 }
 
 function clearTransitionCoords(): void {
-  const root = document.documentElement
-  root.style.removeProperty('--x')
-  root.style.removeProperty('--y')
-  root.style.removeProperty('--r')
+  const root = document.documentElement;
+  root.style.removeProperty("--x");
+  root.style.removeProperty("--y");
+  root.style.removeProperty("--r");
 }
 
 /**
@@ -65,13 +65,13 @@ function transitionWithViewAPI(
   y: number,
   updateState: (t: Theme) => void,
 ): void {
-  const r = maxRadius(x, y)
-  setTransitionCoords(x, y, r)
+  const r = maxRadius(x, y);
+  setTransitionCoords(x, y, r);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const vt: ViewTransition = (document as any).startViewTransition(() => {
-    updateState(newTheme)
-  })
+    updateState(newTheme);
+  });
 
   vt.ready.then(() => {
     // `::view-transition-new(root)` is the snapshot of the *new* frame.
@@ -82,24 +82,24 @@ function transitionWithViewAPI(
         (a) =>
           a.effect instanceof KeyframeEffect &&
           a.effect.target === document.documentElement &&
-          a.effect.pseudoElement === '::view-transition-new(root)',
+          a.effect.pseudoElement === "::view-transition-new(root)",
       )
-      ?.cancel() // cancel any stale running transition
+      ?.cancel(); // cancel any stale running transition
 
     const newRoot = document.documentElement.animate(
       [
-        {clipPath: `circle(0px at ${x}px ${y}px)`},
-        {clipPath: `circle(${r}px at ${x}px ${y}px)`},
+        { clipPath: `circle(0px at ${x}px ${y}px)` },
+        { clipPath: `circle(${r}px at ${x}px ${y}px)` },
       ],
       {
         duration: TRANSITION_DURATION,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        pseudoElement: '::view-transition-new(root)',
+        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        pseudoElement: "::view-transition-new(root)",
       },
-    )
+    );
 
-    newRoot.finished.then(clearTransitionCoords)
-  })
+    newRoot.finished.then(clearTransitionCoords);
+  });
 }
 
 /**
@@ -117,42 +117,42 @@ function transitionWithOverlay(
   y: number,
   updateState: (t: Theme) => void,
 ): void {
-  const root = document.documentElement
-  const r = maxRadius(x, y)
+  const root = document.documentElement;
+  const r = maxRadius(x, y);
 
   // Remove any stale overlay from a previous rapid toggle
-  document.getElementById(OVERLAY_ID)?.remove()
+  document.getElementById(OVERLAY_ID)?.remove();
 
   // Set coordinates so the CSS `clip-path` circle originates at the click
-  root.style.setProperty('--x', `${x}px`)
-  root.style.setProperty('--y', `${y}px`)
+  root.style.setProperty("--x", `${x}px`);
+  root.style.setProperty("--y", `${y}px`);
 
-  const overlay = document.createElement('div')
-  overlay.id = OVERLAY_ID
-  overlay.style.background = THEME_COLORS[newTheme]
-  document.body.appendChild(overlay)
+  const overlay = document.createElement("div");
+  overlay.id = OVERLAY_ID;
+  overlay.style.background = THEME_COLORS[newTheme];
+  document.body.appendChild(overlay);
 
   // Trigger the clip-path circle expansion on the next frame so the browser
   // registers the initial 0% state before transitioning to the full radius.
   requestAnimationFrame(() => {
-    overlay.style.clipPath = `circle(${r}px at ${x}px ${y}px)`
-  })
+    overlay.style.clipPath = `circle(${r}px at ${x}px ${y}px)`;
+  });
 
   // After the CSS transition ends, commit the real theme change and tear down
   const cleanup = (): void => {
-    overlay.remove()
-    root.style.removeProperty('--x')
-    root.style.removeProperty('--y')
-    updateState(newTheme)
-  }
+    overlay.remove();
+    root.style.removeProperty("--x");
+    root.style.removeProperty("--y");
+    updateState(newTheme);
+  };
 
-  overlay.addEventListener('transitionend', cleanup, {once: true})
+  overlay.addEventListener("transitionend", cleanup, { once: true });
 
   // Safety net in case transitionend doesn't fire (e.g. display: none)
-  const timeout = setTimeout(cleanup, TRANSITION_DURATION + 100)
-  overlay.addEventListener('transitionend', () => clearTimeout(timeout), {
+  const timeout = setTimeout(cleanup, TRANSITION_DURATION + 100);
+  overlay.addEventListener("transitionend", () => clearTimeout(timeout), {
     once: true,
-  })
+  });
 }
 
 /**
@@ -161,7 +161,7 @@ function transitionWithOverlay(
  * transition strategy automatically.
  */
 export function useThemeTransition() {
-  const reducedMotion = useRef(prefersReducedMotion())
+  const reducedMotion = useRef(prefersReducedMotion());
 
   const toggle = useCallback(
     (
@@ -169,40 +169,40 @@ export function useThemeTransition() {
       currentTheme: Theme,
       updateState: (t: Theme) => void,
     ) => {
-      const newTheme: Theme = currentTheme === 'dark' ? 'light' : 'dark'
+      const newTheme: Theme = currentTheme === "dark" ? "light" : "dark";
 
       // Keyboard events have no clientX/Y — fall back to button centre
-      let x: number
-      let y: number
-      if ('clientX' in e) {
-        x = e.clientX
-        y = e.clientY
+      let x: number;
+      let y: number;
+      if ("clientX" in e) {
+        x = e.clientX;
+        y = e.clientY;
       } else {
-        const btn = (e.target as HTMLElement).closest('button')
+        const btn = (e.target as HTMLElement).closest("button");
         if (btn) {
-          const rect = btn.getBoundingClientRect()
-          x = rect.left + rect.width / 2
-          y = rect.top + rect.height / 2
+          const rect = btn.getBoundingClientRect();
+          x = rect.left + rect.width / 2;
+          y = rect.top + rect.height / 2;
         } else {
-          x = window.innerWidth / 2
-          y = window.innerHeight / 2
+          x = window.innerWidth / 2;
+          y = window.innerHeight / 2;
         }
       }
 
       if (reducedMotion.current) {
-        updateState(newTheme)
-        return
+        updateState(newTheme);
+        return;
       }
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ('startViewTransition' in document) {
-        transitionWithViewAPI(newTheme, x, y, updateState)
+      if ("startViewTransition" in document) {
+        transitionWithViewAPI(newTheme, x, y, updateState);
       } else {
-        transitionWithOverlay(newTheme, x, y, updateState)
+        transitionWithOverlay(newTheme, x, y, updateState);
       }
     },
     [],
-  )
+  );
 
-  return {toggle}
+  return { toggle };
 }

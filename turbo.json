@@ -15,15 +15,18 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "dependsOn": ["^build"]
     },
     "dev:local": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "dependsOn": ["^build"]
     },
     "dev:ssh": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "dependsOn": ["^build"]
     },
     "start:ssh": {
       "dependsOn": ["build"],
@@ -31,6 +34,7 @@
       "persistent": true
     },
     "test": {
+      "dependsOn": ["^build"],
       "cache": false
     },
     "typegen": {

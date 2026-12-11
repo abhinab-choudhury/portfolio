@@ -36,14 +36,14 @@ border; built from OpenTUI `TabSelect` + `ScrollBox` (styled scrollbar) +
 
 ## Commands
 
-| Command | What |
-|---|---|
-| `pnpm dev:local` | Run TUI locally from source via tsx (`tsx src/cli.ts`) |
-| `pnpm dev:ssh` | Run SSH server from source via tsx |
-| `pnpm build` | `tsc` → `dist/` (JSX via `@opentui/react`) |
-| `pnpm start:ssh` | Run built SSH server (`node --experimental-ffi dist/ssh/main.js`) |
-| `pnpm test` | Build + `node --test` (key adapter, model, rows) |
-| `pnpm lint` / `pnpm check-types` | oxlint / strict TS |
+| Command                          | What                                                              |
+| -------------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev:local`                 | Run TUI locally from source via tsx (`tsx src/cli.ts`)            |
+| `pnpm dev:ssh`                   | Run SSH server from source via tsx                                |
+| `pnpm build`                     | `tsc` → `dist/` (JSX via `@opentui/react`)                        |
+| `pnpm start:ssh`                 | Run built SSH server (`node --experimental-ffi dist/ssh/main.js`) |
+| `pnpm test`                      | Build + `node --test` (key adapter, model, rows)                  |
+| `pnpm lint` / `pnpm check-types` | oxlint / strict TS                                                |
 
 Runtime: **Node ≥26.4** with `--experimental-ffi` (OpenTUI requirement). Everything runs through pnpm — no Bun. Select it with `nvm use 26`.
 

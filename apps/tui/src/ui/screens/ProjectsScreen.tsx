@@ -1,5 +1,5 @@
-import { ListScreen, type ScreenProps } from './ListScreen.js'
+import { ListScreen, type ScreenProps } from "./ListScreen";
 
 export function ProjectsScreen(props: ScreenProps) {
-  return <ListScreen screen="projects" {...props} />
+  return <ListScreen screen="projects" {...props} />;
 }

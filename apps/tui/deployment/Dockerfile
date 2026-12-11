@@ -7,11 +7,18 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/tui/package.json apps/tui/package.json
+COPY packages/api/package.json packages/api/package.json
+COPY packages/icons/package.json packages/icons/package.json
 COPY packages/typescript-config packages/typescript-config
-RUN pnpm install --filter tui --frozen-lockfile
+RUN pnpm install --filter tui --filter @repo/api --filter @repo/icons --frozen-lockfile
 COPY apps/tui/package.json apps/tui/tsconfig.json apps/tui/
 COPY apps/tui/src apps/tui/src
-RUN pnpm --filter tui build \
+COPY packages/api/package.json packages/api/tsconfig.json packages/api/
+COPY packages/api/src packages/api/src
+COPY packages/icons/package.json packages/icons/tsconfig.json packages/icons/
+COPY packages/icons/src packages/icons/src
+RUN pnpm --filter @repo/api --filter @repo/icons build \
+ && pnpm --filter tui build \
  && pnpm --filter tui deploy --prod /out/tui
 
 FROM node:26-bookworm-slim AS runtime
@@ -27,4 +34,4 @@ EXPOSE 23234
 ENV SSH_HOST_KEY_PATH=/var/lib/tui/ssh_host_ed25519_key
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD node -e "require('net').connect(23234,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
-ENTRYPOINT ["node", "--experimental-ffi", "dist/ssh/main.js"]
+ENTRYPOINT ["node", "--experimental-ffi", "--import", "tsx", "dist/ssh/main.js"]

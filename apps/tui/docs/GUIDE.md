@@ -79,19 +79,19 @@ remains in git history if ever needed.)
 
 ## Ch 1 — Why TypeScript + OpenTUI: the decision record
 
-| | Go/Wish + Bubble Tea (former `apps/ssh-server`, removed) | TypeScript — `apps/tui` (this guide) |
-|---|---|---|
-| SSH server library | **Wish** (Charm) — batteries included, one-liner Bubble Tea middleware | **`@opentui/ssh`** — per-session `CliRenderer`, auth/timeouts/limits built in (Appendix D) |
-| TUI framework | **Bubble Tea** MVU model, mature | **OpenTUI + React** JSX flex layout; pure `model.ts` state machine kept (Ch 7) |
-| Data | JSON file via `internal/infra/data` | **Live Sanity**, same GROQ as `apps/web` (`src/content/sanity.ts`) |
-| Shared code with web | None — separate language/toolchain | Same TS/pnpm/Turborepo workspace as `web`/`studio` |
-| Single binary | `go build` → one static binary | Node 26 runtime needed; Docker image instead (Ch 14) |
-| Risk | Less Go experience → slower debugging | OpenTUI needs Node ≥26.4 + `--experimental-ffi`; native lib is platform/libc-specific (Appendix D) |
+|                      | Go/Wish + Bubble Tea (former `apps/ssh-server`, removed)               | TypeScript — `apps/tui` (this guide)                                                               |
+| -------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| SSH server library   | **Wish** (Charm) — batteries included, one-liner Bubble Tea middleware | **`@opentui/ssh`** — per-session `CliRenderer`, auth/timeouts/limits built in (Appendix D)         |
+| TUI framework        | **Bubble Tea** MVU model, mature                                       | **OpenTUI + React** JSX flex layout; pure `model.ts` state machine kept (Ch 7)                     |
+| Data                 | JSON file via `internal/infra/data`                                    | **Live Sanity** via shared `@repo/api` package (same GROQ as `apps/web`)                           |
+| Shared code with web | None — separate language/toolchain                                     | Same TS/pnpm/Turborepo workspace as `web`/`studio`                                                 |
+| Single binary        | `go build` → one static binary                                         | Node 26 runtime needed; Docker image instead (Ch 14)                                               |
+| Risk                 | Less Go experience → slower debugging                                  | OpenTUI needs Node ≥26.4 + `--experimental-ffi`; native lib is platform/libc-specific (Appendix D) |
 
 **Why not Ink (React for terminals)?** Ink assumes a real local TTY: it reads
 `process.stdin`, listens to the local window size, and wants raw mode on your
 own terminal. Over SSH each visitor's "stdin/stdout/resize" arrives through a
-different channel object. Ink *can* be pointed at custom streams, but resize
+different channel object. Ink _can_ be pointed at custom streams, but resize
 events and multiple concurrent sessions become fragile hacks. For a
 server-rendered, multi-session SSH app, a small hand-rolled renderer over
 streams is the reliable shape — and it teaches you exactly what Bubble Tea
@@ -99,25 +99,25 @@ does under the hood.
 
 **When to revisit Go:** if you outgrow this (thousands of concurrent
 sessions, need Wish middleware, want the single binary), the removed Go
-scaffold is recoverable from git history. The *design* (Model/View/session,
+scaffold is recoverable from git history. The _design_ (Model/View/session,
 content provider, host-key discipline) transfers 1:1.
 
 ---
 
 ## Ch 2 — Terminal concepts you must know
 
-| Concept | Meaning | Where you meet it |
-|---|---|---|
-| **TTY / PTY** | A pseudo-terminal: the fake terminal SSH creates per connection. The client sends keystrokes + size; the server writes screen bytes. | SSH `pty` request (`server.ts:44`) |
-| **Raw mode** | Terminal stops echoing keys and line-buffering, so `q` arrives instantly instead of after Enter. | Local: `stdin.setRawMode(true)` (`cli.ts`). Over SSH the *client* terminal is put in raw mode by OpenSSH for you. |
-| **ANSI escapes** | Control sequences like `\x1b[2J` (clear). Colors are `\x1b[36m` cyan … `\x1b[0m` reset. | `src/tui/ansi.ts` |
-| **Alternate screen** | `\x1b[?1049h` switches to a blank buffer so the TUI doesn't pollute scrollback; `l` restores it on exit. | `session.ts` start/dispose |
-| **Hide/show cursor** | `\x1b[?25l` / `h`. TUIs hide the cursor and draw their own `›` marker. | `session.ts` |
-| **Resize** | Local: `stdout.on('resize')`. SSH: the client sends `window-change` with new cols/rows. Both funnel into `session.resize(w,h)`. | `cli.ts`, `server.ts:75` |
-| **Key encodings** | ArrowUp = bytes `ESC [ A`. Tab = `\t`, Enter = `\r`, Ctrl+C = `\x03`. | `src/tui/keys.ts` (Ch 6) |
+| Concept              | Meaning                                                                                                                              | Where you meet it                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **TTY / PTY**        | A pseudo-terminal: the fake terminal SSH creates per connection. The client sends keystrokes + size; the server writes screen bytes. | SSH `pty` request (`server.ts:44`)                                                                                |
+| **Raw mode**         | Terminal stops echoing keys and line-buffering, so `q` arrives instantly instead of after Enter.                                     | Local: `stdin.setRawMode(true)` (`cli.ts`). Over SSH the _client_ terminal is put in raw mode by OpenSSH for you. |
+| **ANSI escapes**     | Control sequences like `\x1b[2J` (clear). Colors are `\x1b[36m` cyan … `\x1b[0m` reset.                                              | `src/tui/ansi.ts`                                                                                                 |
+| **Alternate screen** | `\x1b[?1049h` switches to a blank buffer so the TUI doesn't pollute scrollback; `l` restores it on exit.                             | `session.ts` start/dispose                                                                                        |
+| **Hide/show cursor** | `\x1b[?25l` / `h`. TUIs hide the cursor and draw their own `›` marker.                                                               | `session.ts`                                                                                                      |
+| **Resize**           | Local: `stdout.on('resize')`. SSH: the client sends `window-change` with new cols/rows. Both funnel into `session.resize(w,h)`.      | `cli.ts`, `server.ts:75`                                                                                          |
+| **Key encodings**    | ArrowUp = bytes `ESC [ A`. Tab = `\t`, Enter = `\r`, Ctrl+C = `\x03`.                                                                | `src/tui/keys.ts` (Ch 6)                                                                                          |
 
 > **Rule of the whole app:** never print a styled string into a width
-> calculation. Truncate/wrap *plain* text first, style afterwards — ANSI codes
+> calculation. Truncate/wrap _plain_ text first, style afterwards — ANSI codes
 > have zero visible width but non-zero `.length`, and mixing them up is the
 > #1 beginner TUI bug (see `ansi.ts` helpers).
 
@@ -140,21 +140,26 @@ Root scripts were added for convenience:
 
 ```jsonc
 {
-  "name": "tui", "private": true, "type": "module",
+  "name": "tui",
+  "private": true,
+  "type": "module",
   "bin": { "portfolio-tui": "./dist/cli.js" },
   "scripts": {
-    "build":       "tsc -p tsconfig.json",
-    "dev:local":   "tsx src/cli.ts",
-    "dev:ssh":     "tsx src/ssh/main.ts",
-    "start:ssh":   "node --experimental-ffi dist/ssh/main.js",
-    "test":        "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\"",
-    "lint":        "oxlint src",
-    "check-types": "tsc -p tsconfig.json --noEmit"
+    "build": "tsc -p tsconfig.json",
+    "dev:local": "tsx src/cli.ts",
+    "dev:ssh": "tsx src/ssh/main.ts",
+    "start:ssh": "node --experimental-ffi dist/ssh/main.js",
+    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\"",
+    "lint": "oxlint src",
+    "check-types": "tsc -p tsconfig.json --noEmit",
   },
   "dependencies": {
-    "@opentui/core": "^0.9.17", "@opentui/react": "^0.9.17",
-    "@opentui/ssh": "^0.9.17", "@sanity/client": "^7.25.0", "react": "^19.2.7"
-  }
+    "@opentui/core": "^0.9.17",
+    "@opentui/react": "^0.9.17",
+    "@opentui/ssh": "^0.9.17",
+    "@sanity/client": "^7.25.0",
+    "react": "^19.2.7",
+  },
 }
 ```
 
@@ -171,10 +176,18 @@ source via `tsx`. JSX compiles through `@opentui/react`
 `NodeNext` modules, output to `dist/`:
 
 ```jsonc
-{ "extends": "@repo/typescript-config/base.json",
-  "compilerOptions": { "lib": ["ES2022"], "types": ["node"],
-    "module": "NodeNext", "moduleResolution": "NodeNext",
-    "outDir": "dist", "rootDir": "src", "declaration": false } }
+{
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": false,
+  },
+}
 ```
 
 Install (from repo root): `pnpm install --filter tui`
@@ -190,20 +203,20 @@ Install (from repo root): `pnpm install --filter tui`
 
 All config is environment variables, parsed once in `src/config.ts`:
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `SANITY_PROJECT_ID` | — (fallback content) | Sanity project, **same value** as web's `VITE_SANITY_PROJECT_ID` |
-| `SANITY_DATASET` | `production` | dataset name |
-| `SANITY_API_VERSION` | `2024-01-01` | API version date |
-| `SSH_LISTEN_ADDR` | `127.0.0.1:23234` | bind `host:port`. Loopback-only for dev; `0.0.0.0:23234` in Docker |
-| `SSH_HOST_KEY_PATH` | `.local/ssh_host_ed25519_key` | server identity key (Ch 11) |
-| `SSH_IDLE_TIMEOUT_MS` | `600000` (10 min) | drop silent sessions |
-| `SSH_MAX_TIMEOUT_MS` | `1800000` (30 min) | hard cap per session |
-| `SSH_MAX_SESSIONS` | `50` | concurrent connection cap |
+| Variable              | Default                       | Purpose                                                            |
+| --------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `SANITY_PROJECT_ID`   | — (fallback content)          | Sanity project, **same value** as web's `VITE_SANITY_PROJECT_ID`   |
+| `SANITY_DATASET`      | `production`                  | dataset name                                                       |
+| `SANITY_API_VERSION`  | `2024-01-01`                  | API version date                                                   |
+| `SSH_LISTEN_ADDR`     | `127.0.0.1:23234`             | bind `host:port`. Loopback-only for dev; `0.0.0.0:23234` in Docker |
+| `SSH_HOST_KEY_PATH`   | `.local/ssh_host_ed25519_key` | server identity key (Ch 11)                                        |
+| `SSH_IDLE_TIMEOUT_MS` | `600000` (10 min)             | drop silent sessions                                               |
+| `SSH_MAX_TIMEOUT_MS`  | `1800000` (30 min)            | hard cap per session                                               |
+| `SSH_MAX_SESSIONS`    | `50`                          | concurrent connection cap                                          |
 
 Note the naming trap: the web app uses `VITE_*`-prefixed names because Vite
 inlines them into browser code. The TUI is server-side, so it uses the plain
-names. Copy the *values* from `apps/web/.env`, not the names. Template:
+names. Copy the _values_ from `apps/web/.env`, not the names. Template:
 [`apps/tui/.env.example`](../.env.example). `.env` and `.local/` are gitignored
 — never commit either.
 
@@ -220,18 +233,23 @@ ssh-keygen -lf .local/ssh_host_ed25519_key.pub   # fingerprint — publish this 
 
 ## Ch 5 — Content layer: live Sanity data
 
-`src/content/sanity.ts` reuses the web app's GROQ projections
+`src/content/sanity.ts` uses the shared `@repo/api` package's GROQ projections (also used by `apps/web` via its thin `lib/queries.ts` binding)
 (`apps/web/src/lib/queries.ts`): projects, experience, recent blogs, social
 links — trimmed to what a terminal can show. Load **once at startup**, with a
 5-second timeout and a bundled fallback so the server always boots:
 
 ```ts
-export async function loadContent(env = process.env): Promise<PortfolioContent> {
-  const projectId = env.SANITY_PROJECT_ID
-  if (!projectId) return fallbackContent                      // dev with no .env
-  const client = createClient({ projectId, dataset, apiVersion, useCdn: true })
-  try { /* Promise.race([Promise.all([...4 queries]), 5s timeout]) */ }
-  catch { return fallbackContent }                            // Sanity down ≠ TUI down
+export async function loadContent(
+  env = process.env,
+): Promise<PortfolioContent> {
+  const projectId = env.SANITY_PROJECT_ID;
+  if (!projectId) return fallbackContent; // dev with no .env
+  const client = createClient({ projectId, dataset, apiVersion, useCdn: true });
+  try {
+    /* Promise.race([Promise.all([...4 queries]), 5s timeout]) */
+  } catch {
+    return fallbackContent;
+  } // Sanity down ≠ TUI down
 }
 ```
 
@@ -255,13 +273,18 @@ only module that knows the encodings and turns a raw chunk into named keys:
 
 ```ts
 const SEQUENCES: Record<string, Key> = {
-  '\x1b[A': { type: 'up' },     '\x1b[B': { type: 'down' },
-  '\x1b[C': { type: 'right' },  '\x1b[D': { type: 'left' },
-  '\x1b[5~': { type: 'pageup' },'\x1b[6~': { type: 'pagedown' },
-  '\x1b[Z': { type: 'shift-tab' },
-  '\t': { type: 'tab' }, '\r': { type: 'enter' },
-  '\x03': { type: 'ctrl-c' }, '\x7f': { type: 'backspace' },
-}
+  "\x1b[A": { type: "up" },
+  "\x1b[B": { type: "down" },
+  "\x1b[C": { type: "right" },
+  "\x1b[D": { type: "left" },
+  "\x1b[5~": { type: "pageup" },
+  "\x1b[6~": { type: "pagedown" },
+  "\x1b[Z": { type: "shift-tab" },
+  "\t": { type: "tab" },
+  "\r": { type: "enter" },
+  "\x03": { type: "ctrl-c" },
+  "\x7f": { type: "backspace" },
+};
 ```
 
 Parser details that matter:
@@ -278,14 +301,14 @@ needed to verify it.
 
 ### Key map (the whole UX contract)
 
-| Keys | Action |
-|---|---|
+| Keys                                         | Action                                                |
+| -------------------------------------------- | ----------------------------------------------------- |
 | `←`/`→`, `Tab`/`Shift+Tab`, `h`/`l`, `1`–`5` | switch screen (Home/Projects/Experience/Blog/Contact) |
-| `↑`/`↓`, `k`/`j`, `PgUp`/`PgDn` | move selection (wraps) |
-| `g` / `G` | first / last row |
-| `Enter` | expand/collapse selected row's details |
-| `Esc` | back to Home |
-| `q`, `Ctrl+C`, `Ctrl+D` | quit (restores terminal!) |
+| `↑`/`↓`, `k`/`j`, `PgUp`/`PgDn`              | move selection (wraps)                                |
+| `g` / `G`                                    | first / last row                                      |
+| `Enter`                                      | expand/collapse selected row's details                |
+| `Esc`                                        | back to Home                                          |
+| `q`, `Ctrl+C`, `Ctrl+D`                      | quit (restores terminal!)                             |
 
 ---
 
@@ -303,13 +326,16 @@ Borrow Bubble Tea's MVU shape, minus the framework:
 
 ```ts
 export interface Model {
-  screen: ScreenId                       // 'home' | 'projects' | ...
-  selected: Record<ScreenId, number>     // cursor per screen — remembered!
-  expanded: boolean                      // Enter toggled detail block
-  width: number; height: number          // last known terminal size
-  quit: boolean
+  screen: ScreenId; // 'home' | 'projects' | ...
+  selected: Record<ScreenId, number>; // cursor per screen — remembered!
+  expanded: boolean; // Enter toggled detail block
+  width: number;
+  height: number; // last known terminal size
+  quit: boolean;
 }
-export function update(model, key, content): Model { /* switch on key.type */ }
+export function update(model, key, content): Model {
+  /* switch on key.type */
+}
 ```
 
 Design points:
@@ -336,7 +362,7 @@ Responsibilities, in order:
 2. **Header:** `1 Home   2 Projects   …` with the active tab bold-green.
    Numbered tabs teach the `1`–`5` shortcuts for free.
 3. **Body:** home screen is prose; list screens map content → rows
-   (`title` + optional `detail[]` lines shown only for the *selected* row
+   (`title` + optional `detail[]` lines shown only for the _selected_ row
    when `expanded`).
 4. **Windowing:** when rows exceed the screen height, slice a window that
    keeps the selected row visible and shows `⋯ N more below (j / ↓)`.
@@ -346,7 +372,7 @@ Responsibilities, in order:
    return the carriage — another classic bug).
 
 Text helpers in `ansi.ts`: `truncate`, `pad`, `wrapText` all operate on
-*plain* text; styling (`bold`, `cyan`, `dim`, …) is applied after measuring.
+_plain_ text; styling (`bold`, `cyan`, `dim`, …) is applied after measuring.
 Keep that order religiously.
 
 ---
@@ -355,11 +381,18 @@ Keep that order religiously.
 
 ```ts
 export class TuiSession {
-  constructor(opts: { input: Readable; output: Writable; content; width; height; onExit? })
-  start()            // alt-screen + hide cursor + first frame; wire 'data'
-  resize(w, h)       // store size, redraw
-  dispose()          // show cursor + exit alt-screen, resolve `done`
-  readonly done      // Promise<number> — local CLI awaits this
+  constructor(opts: {
+    input: Readable;
+    output: Writable;
+    content;
+    width;
+    height;
+    onExit?;
+  });
+  start(); // alt-screen + hide cursor + first frame; wire 'data'
+  resize(w, h); // store size, redraw
+  dispose(); // show cursor + exit alt-screen, resolve `done`
+  readonly done; // Promise<number> — local CLI awaits this
 }
 ```
 
@@ -416,14 +449,19 @@ client                server (ssh2)                     your code
 
 ### 11.2 The security posture (the important part)
 
-Enable **only** what a portfolio needs, reject everything else *explicitly*:
+Enable **only** what a portfolio needs, reject everything else _explicitly_:
 
 ```ts
-channel.on('pty',   (acceptPty, _rej, info) => { pty = info; acceptPty() })
-channel.on('exec',  (_a, reject) => reject?.())   // ssh host 'rm …' → refused
-channel.on('sftp',  (_a, reject) => reject?.())   // no file transfer
-channel.on('env',   (_a, reject) => reject?.())   // no env injection
-channel.on('shell', (acceptShell) => { /* start TuiSession … */ })
+channel.on("pty", (acceptPty, _rej, info) => {
+  pty = info;
+  acceptPty();
+});
+channel.on("exec", (_a, reject) => reject?.()); // ssh host 'rm …' → refused
+channel.on("sftp", (_a, reject) => reject?.()); // no file transfer
+channel.on("env", (_a, reject) => reject?.()); // no env injection
+channel.on("shell", (acceptShell) => {
+  /* start TuiSession … */
+});
 ```
 
 Visitors get the application, never an OS shell. Combined with `none` auth
@@ -478,13 +516,14 @@ pnpm --filter tui lint && pnpm --filter tui check-types
    `node --test "dist/**/*.test.js"`): every key encoding, navigation
    wrap-around, quit semantics, expand rules, tiny-terminal hint. Pure
    functions in, pure assertions out — no TTY required.
-2. **SSH smoke** (`scripts/ssh-smoke.mjs`, uses the ssh2 *client*): connects,
+2. **SSH smoke** (`scripts/ssh-smoke.mjs`, uses the ssh2 _client_): connects,
    requests a PTY, sends `2` then `q`, asserts home and projects frames
    appeared. Catches transport wiring without a human terminal.
 
    ```sh
    node scripts/ssh-smoke.mjs 23234    # → SSH SMOKE TEST PASSED
    ```
+
 3. **Real OpenSSH client + abuse cases** (manual, but scriptable):
 
    ```sh
@@ -551,7 +590,7 @@ Why these choices:
   (pure-JS fallback is fine, Ch 3).
 - **Non-root + read-only + `cap_drop: ALL`** (in compose): the long-lived
   public process should be unable to write anywhere except its mounted
-  (read-only!) host-key volume. The key is only *read* at startup.
+  (read-only!) host-key volume. The key is only _read_ at startup.
 - **Healthcheck** = TCP connect to the SSH port (there is no `/health` HTTP
   endpoint to curl in an SSH-only service).
 - `Dockerfile.dockerignore` beside the Dockerfile keeps `.local/`, `.env`
@@ -585,7 +624,7 @@ a domain with DNS you control.
    chown -R 1000:1000 .local && chmod 600 .local/ssh_host_ed25519_key
    ssh-keygen -lf .local/ssh_host_ed25519_key.pub     # ← publish this fingerprint
    ```
-   **Back this key up** somewhere safe. It *is* your server identity; losing
+   **Back this key up** somewhere safe. It _is_ your server identity; losing
    it means every visitor sees a host-key warning (and rightly so).
 3. **Start loopback-only first.** Compose ships with
    `"127.0.0.1:23234:23234"` — reachable only from the VPS itself:
@@ -603,7 +642,7 @@ a domain with DNS you control.
    portfolio so paranoid visitors can verify it.
 6. **Optional: put the TUI on port 22** so it's just `ssh tui.yourdomain.com`.
    ⚠️ **Only after** moving your admin SSH to another port/interface and
-   verifying a *second* admin connection works. Locking yourself out of a VPS
+   verifying a _second_ admin connection works. Locking yourself out of a VPS
    is a rite of passage you may skip: in `sshd_config` set `Port 2222`, test,
    then change compose to `"22:23234"`. If in doubt, stay on 23234 forever —
    a port number in the command is a fine price for safety.
@@ -634,7 +673,7 @@ Do before inviting the internet:
       firewall `connlimit` rule) — `SSH_MAX_SESSIONS` caps totals, not abuse.
 - [ ] Handshake timeout on the TCP listener so half-open connections can't pile up.
 - [ ] External uptime check: a cron/monit job that really runs
-      `ssh -p … localhost true`-style probe… note `true` is an *exec* and will
+      `ssh -p … localhost true`-style probe… note `true` is an _exec_ and will
       be rejected by design — probe with the smoke script or a TCP connect.
 - [ ] Host-key backup + a restore rehearsal (restore = same fingerprint).
 - [ ] Patch cadence: `docker compose pull` for base images + rebuild monthly;
@@ -648,28 +687,29 @@ Do before inviting the internet:
 
 ## Ch 17 — Troubleshooting
 
-| Symptom | Cause & fix |
-|---|---|
-| `Server is not exported by ssh2` at startup | CJS/ESM named-import issue — use default-import destructure (Ch 11.3). |
-| `connection error: reject is not a function` + `Bad packet length` | A request arrived with `wantReply=false`; you called an undefined `reject`. Use `reject?.()` (Ch 11.3). |
-| Real clients connect then instantly close; test client works | Same as above — OpenSSH sends `env` requests the ssh2 test client doesn't. |
-| `exec request failed on channel 0` for `ssh host somecommand` | **Working as designed.** Only interactive `shell` sessions are accepted. |
-| "This portfolio needs a terminal…" | Client connected without a PTY. From a real terminal `ssh -tt …` fixes it. |
-| Visitors see "Example Project" placeholder | `SANITY_PROJECT_ID` missing in the container env. Check `apps/tui/.env` → compose `env_file` → `docker compose config`. |
-| `Host key not found at …` | You started outside `apps/tui`, or the volume/key path differs. Set `SSH_HOST_KEY_PATH` absolutely (Docker sets `/var/lib/tui/…`). |
-| `REMOTE HOST IDENTIFICATION HAS CHANGED!` | Host key regenerated or restored wrongly. Verify fingerprint against your published one; only then `ssh-keygen -R '[host]:23234'` on the *client*. |
-| `Permission denied` reading key in Docker | `.local` ownership ≠ uid 1000 or key mode ≠ 600. Ch 15 step 2. |
-| Garbled layout / overlapping text | Terminal smaller than 60×18 (now guarded), or you styled text before truncating (Ch 2 rule). |
-| Colors missing | Client `TERM` dumb/unknown; the TUI doesn't negotiate color depth. Fine — layout still works. |
-| Works locally, `connection refused` on VPS | Compose still loopback-bound, firewall, or the container died (`docker compose logs`). In that order. |
-| Content stale after editing Sanity | By design (load-once, Ch 5): `docker compose restart portfolio-tui`. |
-| `pnpm install` shows ssh2 native build failure | Optional binding; pure-JS fallback engages. Ignore unless under heavy load. |
+| Symptom                                                                    | Cause & fix                                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Failed to initialize OpenTUI render library: native FFI is not available` | Running under Node <26.4 (or Node 26 without `--experimental-ffi` for built output). Fix: `nvm use 26`, run via pnpm scripts (`pnpm tui:ssh` dev / `pnpm --filter tui start:ssh` built). The server now checks the version at startup and prints this clearly instead of failing on connect. |
+| `Server is not exported by ssh2` at startup                                | CJS/ESM named-import issue — use default-import destructure (Ch 11.3).                                                                                                                                                                                                                       |
+| `connection error: reject is not a function` + `Bad packet length`         | A request arrived with `wantReply=false`; you called an undefined `reject`. Use `reject?.()` (Ch 11.3).                                                                                                                                                                                      |
+| Real clients connect then instantly close; test client works               | Same as above — OpenSSH sends `env` requests the ssh2 test client doesn't.                                                                                                                                                                                                                   |
+| `exec request failed on channel 0` for `ssh host somecommand`              | **Working as designed.** Only interactive `shell` sessions are accepted.                                                                                                                                                                                                                     |
+| "This portfolio needs a terminal…"                                         | Client connected without a PTY. From a real terminal `ssh -tt …` fixes it.                                                                                                                                                                                                                   |
+| Visitors see "Example Project" placeholder                                 | `SANITY_PROJECT_ID` missing in the container env. Check `apps/tui/.env` → compose `env_file` → `docker compose config`.                                                                                                                                                                      |
+| `Host key not found at …`                                                  | You started outside `apps/tui`, or the volume/key path differs. Set `SSH_HOST_KEY_PATH` absolutely (Docker sets `/var/lib/tui/…`).                                                                                                                                                           |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED!`                                  | Host key regenerated or restored wrongly. Verify fingerprint against your published one; only then `ssh-keygen -R '[host]:23234'` on the _client_.                                                                                                                                           |
+| `Permission denied` reading key in Docker                                  | `.local` ownership ≠ uid 1000 or key mode ≠ 600. Ch 15 step 2.                                                                                                                                                                                                                               |
+| Garbled layout / overlapping text                                          | Terminal smaller than 60×18 (now guarded), or you styled text before truncating (Ch 2 rule).                                                                                                                                                                                                 |
+| Colors missing                                                             | Client `TERM` dumb/unknown; the TUI doesn't negotiate color depth. Fine — layout still works.                                                                                                                                                                                                |
+| Works locally, `connection refused` on VPS                                 | Compose still loopback-bound, firewall, or the container died (`docker compose logs`). In that order.                                                                                                                                                                                        |
+| Content stale after editing Sanity                                         | By design (load-once, Ch 5): `docker compose restart portfolio-tui`.                                                                                                                                                                                                                         |
+| `pnpm install` shows ssh2 native build failure                             | Optional binding; pure-JS fallback engages. Ignore unless under heavy load.                                                                                                                                                                                                                  |
 
 ---
 
 ## Ch 18 — Roadmap: from portfolio to terminal.shop
 
-terminal.shop is a *store*: accounts, cart, checkout over SSH. Steal its UX
+terminal.shop is a _store_: accounts, cart, checkout over SSH. Steal its UX
 ideas, not its scope:
 
 1. **Refresh content on a timer** (re-run `loadContent()` hourly, swap the
@@ -762,13 +802,13 @@ ssh-keygen -lf .local/ssh_host_ed25519_key.pub
 
 The hand-rolled engine (former Ch 6/8/9/11) was replaced piece-for-piece:
 
-| Before (hand-rolled) | Now (OpenTUI) | File |
-|---|---|---|
-| `keys.ts` raw byte parser | OpenTUI parses `KeyEvent`s; `fromOpenTuiKey()` maps name/modifiers to the model's `Key` | `src/tui/key-event.ts` |
-| `ansi.ts` + `render.ts` frame strings | Declarative JSX: `<box>`/`<text>` flex layout, `fg` styling, Yoga handles wrapping/resize; `rows.ts` builds row data | `src/ui/App.tsx`, `src/ui/rows.ts` |
-| `session.ts` stream loop + alt-screen mgmt | `CliRenderer` owns terminal, alt-screen, diffing, resize; React state via `useReducer` + `useKeyboard` | `src/ui/App.tsx` |
+| Before (hand-rolled)                                   | Now (OpenTUI)                                                                                                                                                             | File                                    |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `keys.ts` raw byte parser                              | OpenTUI parses `KeyEvent`s; `fromOpenTuiKey()` maps name/modifiers to the model's `Key`                                                                                   | `src/tui/key-event.ts`                  |
+| `ansi.ts` + `render.ts` frame strings                  | Declarative JSX: `<box>`/`<text>` flex layout, `fg` styling, Yoga handles wrapping/resize; `rows.ts` builds row data                                                      | `src/ui/App.tsx`, `src/ui/rows.ts`      |
+| `session.ts` stream loop + alt-screen mgmt             | `CliRenderer` owns terminal, alt-screen, diffing, resize; React state via `useReducer` + `useKeyboard`                                                                    | `src/ui/App.tsx`                        |
 | ssh2 server (auth/pty/exec rejection/timeouts by hand) | `@opentui/ssh` `createServer({auth:"open", hostKey:{path}, idleTimeout, maxTimeout, limits})` + `logging()` middleware; per-session renderer handed to React `createRoot` | `src/ssh/server.ts`, `src/ui/mount.tsx` |
-| Runtime | **Node ≥26.4** + `--experimental-ffi` (all commands via pnpm) | `package.json`, Dockerfile |
+| Runtime                                                | **Node ≥26.4** + `--experimental-ffi` (all commands via pnpm)                                                                                                             | `package.json`, Dockerfile              |
 
 Rules learned during the swap (all verified working):
 
@@ -777,7 +817,7 @@ Rules learned during the swap (all verified working):
 - **Ignore `eventType === 'release'`** from Kitty-protocol terminals or
   navigation double-fires.
 - **Docker runtime must match the native package `pnpm deploy` resolved**:
-  it ships the *glibc* OpenTUI native lib, so the runtime image is
+  it ships the _glibc_ OpenTUI native lib, so the runtime image is
   `node:26-bookworm-slim` (Debian + `libstdc++6`, `OPENTUI_LIBC=glibc`). An Alpine
   (musl) runtime fails at first session with
   `Failed to open library … ld-linux-x86-64.so.2`.
@@ -787,5 +827,5 @@ Rules learned during the swap (all verified working):
 
 ---
 
-*Related in this repo: Sanity content/queries in
-[`apps/web`](../../web/src/lib/queries.ts) · next steps per Ch 18.*
+_Related in this repo: Sanity content/queries in
+[`apps/web`](../../web/src/lib/queries.ts) · next steps per Ch 18._

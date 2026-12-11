@@ -1,56 +1,71 @@
-import type { SyntaxStyle } from '@opentui/core'
-import type { PortfolioContent } from '../../content/types.js'
-import type { Model, ScreenId } from '../../tui/model.js'
-import { rowsFor, type Row } from '../rows.js'
-import { BG, BORDER, SELECTED_BG, TEXT, TEXT_FAINT, TEXT_MUTED, TEXT_SECONDARY } from '../theme.js'
+import type { SyntaxStyle } from "@opentui/core";
+import type { PortfolioContent } from "../../content/types";
+import type { Model, ScreenId } from "../../tui/model";
+import { rowsFor, type Row } from "../rows";
+import {
+  BG,
+  BORDER,
+  SELECTED_BG,
+  TEXT,
+  TEXT_FAINT,
+  TEXT_MUTED,
+  TEXT_SECONDARY,
+} from "../theme";
 
 export interface ScreenProps {
-  content: PortfolioContent
-  model: Model
-  syntaxStyle: SyntaxStyle
+  content: PortfolioContent;
+  model: Model;
+  syntaxStyle: SyntaxStyle;
 }
 
 interface ListScreenProps extends ScreenProps {
-  screen: ScreenId
+  screen: ScreenId;
 }
 
 function stripMarkdown(text: string): string {
-  return text.replace(/[#>*_`]/g, '').trim()
+  return text.replace(/[#>*_`]/g, "").trim();
 }
 
 function RowPreview({ screen, row }: { screen: ScreenId; row: Row }) {
-  if (screen !== 'projects' && screen !== 'blog') return null
+  if (screen !== "projects" && screen !== "blog") return null;
   return (
     <box flexDirection="column">
       <text fg={TEXT_MUTED} height={1}>
-        {`  ${stripMarkdown(row.detail[0] ?? '').slice(0, 110)}`}
+        {`  ${stripMarkdown(row.detail[0] ?? "")}`}
       </text>
-      {screen === 'blog' && <text fg={TEXT_FAINT}>{`  ${row.detail[1] ?? ''}`}</text>}
+      {screen === "blog" && (
+        <text fg={TEXT_FAINT}>{`  ${row.detail[1] ?? ""}`}</text>
+      )}
     </box>
-  )
+  );
 }
 
-export function ListScreen({ screen, content, model, syntaxStyle }: ListScreenProps) {
-  const { rows } = rowsFor(model, content)
-  const selected = model.selected[model.screen]
+export function ListScreen({
+  screen,
+  content,
+  model,
+  syntaxStyle,
+}: ListScreenProps) {
+  const { rows } = rowsFor(model, content);
+  const selected = model.selected[model.screen];
 
   if (rows.length === 0) {
     return (
       <box alignItems="center" width="100%">
         <text fg={TEXT_MUTED}>
-          {screen === 'projects'
-            ? 'Projects coming soon.'
-            : 'Nothing here yet — publish content in Sanity Studio.'}
+          {screen === "projects"
+            ? "Projects coming soon."
+            : "Nothing here yet — publish content in Sanity Studio."}
         </text>
       </box>
-    )
+    );
   }
 
   return (
     <box flexDirection="column" width="100%" padding={2}>
       {rows.map((row, index) => {
-        const isSelected = index === selected
-        const isExpanded = isSelected && model.expanded
+        const isSelected = index === selected;
+        const isExpanded = isSelected && model.expanded;
         return (
           <box
             key={`${row.title}-${index}`}
@@ -63,7 +78,7 @@ export function ListScreen({ screen, content, model, syntaxStyle }: ListScreenPr
             marginBottom={1}
           >
             <text fg={isSelected ? TEXT : TEXT_SECONDARY}>
-              {`${isSelected ? '›' : ' '} ${row.title}`}
+              {`${isSelected ? "›" : " "} ${row.title}`}
             </text>
             {!isExpanded && <RowPreview screen={screen} row={row} />}
             {isExpanded && (
@@ -79,7 +94,7 @@ export function ListScreen({ screen, content, model, syntaxStyle }: ListScreenPr
                 paddingY={1}
               >
                 <markdown
-                  content={row.detail.join('\n\n')}
+                  content={row.detail.join("\n\n")}
                   syntaxStyle={syntaxStyle}
                   conceal
                   width="100%"
@@ -87,8 +102,8 @@ export function ListScreen({ screen, content, model, syntaxStyle }: ListScreenPr
               </box>
             )}
           </box>
-        )
+        );
       })}
     </box>
-  )
+  );
 }

@@ -7,6 +7,7 @@
     "paths": {
       "@lib/*": ["./src/lib/*"],
       "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"],
       "@hooks/*": ["./src/hooks/*"],
       "@context/*": ["./src/context/*"]
     }

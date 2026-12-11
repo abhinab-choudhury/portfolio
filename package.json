@@ -16,9 +16,11 @@
     "tui": "turbo run dev:local --filter=tui",
     "tui:build": "turbo run build --filter=tui",
     "tui:ssh": "turbo run dev:ssh --filter=tui",
-    "tui:test": "turbo run test --filter=tui"
+    "tui:test": "turbo run test --filter=tui",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "husky": "^9.1.7",
     "oxlint": "^1.71.0",
     "prettier": "^3.7.4",
     "turbo": "^2.10.7",

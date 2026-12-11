@@ -43,9 +43,7 @@ export const BentoGridItem = ({
     >
       {header}
       <div className={cn("flex-1", contentClassName)}>
-        <div className="mb-2 font-sans font-bold text-foreground">
-          {title}
-        </div>
+        <div className="mb-2 font-sans font-bold text-foreground">{title}</div>
         <div className="font-mono text-xs font-normal text-foreground">
           {description}
         </div>
