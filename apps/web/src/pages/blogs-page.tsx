@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useSeo } from "@lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Blocks } from "lucide-react";
 import { getBlogs } from "@lib/queries";
@@ -13,9 +13,12 @@ export function BlogsPage() {
     isError,
     refetch,
   } = useQuery({ queryKey: ["blogs"], queryFn: getBlogs });
-  useEffect(() => {
-    document.title = "Blogs · Abhinab Choudhury";
-  }, []);
+  useSeo({
+    title: "Blogs · Abhinab Choudhury",
+    description:
+      "Blog posts by Abhinab Choudhury on development, open source, and building software.",
+    path: "/blogs",
+  });
 
   return (
     <PageShell>

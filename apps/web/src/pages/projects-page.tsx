@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useSeo } from "@lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { getProjects } from "@lib/queries";
@@ -13,9 +13,12 @@ export function ProjectsPage() {
     isError,
     refetch,
   } = useQuery({ queryKey: ["projects"], queryFn: getProjects });
-  useEffect(() => {
-    document.title = "Projects · Abhinab Choudhury";
-  }, []);
+  useSeo({
+    title: "Projects · Abhinab Choudhury",
+    description:
+      "All projects by Abhinab Choudhury — web apps, AI tools, games, and open-source experiments.",
+    path: "/project",
+  });
   return (
     <PageShell>
       <Link className="text-link" to="/">

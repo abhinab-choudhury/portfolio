@@ -15,7 +15,8 @@
     "start:ssh": "node --experimental-ffi --import tsx dist/ssh/main.js",
     "test": "tsc -p tsconfig.json && node --import tsx --test \"dist/**/*.test.js\"",
     "lint": "oxlint src",
-    "check-types": "tsc -p tsconfig.json --noEmit"
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/ssh/main.ts"
   },
   "dependencies": {
     "@opentui/core": "^0.9.17",

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useSeo } from "@lib/seo";
 import Navbar from "@components/layout/navbar";
 import HeroSection from "@components/home/hero-section";
 import OpenSourceSection from "@components/home/open-source-section";
@@ -8,9 +8,7 @@ import RecentBlogSection from "@components/home/recent-blog-section";
 import Footer from "@components/layout/footer";
 
 function App() {
-  useEffect(() => {
-    document.title = "Abhinab Choudhury · Developer";
-  }, []);
+  useSeo({ path: "/" });
 
   return (
     <div className="page-shell">

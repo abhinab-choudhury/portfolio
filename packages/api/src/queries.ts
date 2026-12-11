@@ -119,7 +119,7 @@ export async function getProject(
   return client.fetch(
     `*[_type == "project" && show == true && (slug.current == $path || _id == $legacyId)][0] {
       _id, project_title, description, header_icon, github_url, deployment_url, blog_url,
-      "slug": slug.current, details
+      "slug": slug.current, details, image_src
     }`,
     { path, legacyId },
   );

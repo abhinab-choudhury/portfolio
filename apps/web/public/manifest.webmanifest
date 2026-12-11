@@ -1,0 +1,15 @@
+{
+  "name": "Abhinab Choudhury — Portfolio",
+  "short_name": "Abhinab",
+  "description": "Developer portfolio of Abhinab Choudhury — projects, experience, open-source contributions, and blogs.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.jpeg", "sizes": "460x460", "type": "image/jpeg" }
+  ]
+}

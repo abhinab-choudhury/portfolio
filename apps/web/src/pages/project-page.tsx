@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useSeo } from "@lib/seo";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -18,9 +18,16 @@ export function ProjectPage() {
     queryKey: ["project", projectName],
     queryFn: () => getProject(projectName),
   });
-  useEffect(() => {
-    document.title = `${project?.project_title || "Project"} · Abhinab Choudhury`;
-  }, [project?.project_title]);
+  useSeo({
+    title: `${project?.project_title || "Project"} · Abhinab Choudhury`,
+    description:
+      project?.description ||
+      `${project?.project_title || "Project"} — a project by Abhinab Choudhury.`,
+    path: `/project/${encodeURIComponent(projectName)}`,
+    image: project?.image_src || undefined,
+    type: "article",
+    noindex: !isPending && !project,
+  });
   return (
     <PageShell>
       <Link className="text-link" to="/project">
