@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../packages/icons/src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -363,30 +364,24 @@
 }
 .text-link:hover { text-decoration: underline; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.project-markdown { width: 100%; overflow-wrap: anywhere; font-family: var(--font-sans); font-size: clamp(1.0625rem, .5vw + 1rem, 1.25rem); line-height: 1.8; color: var(--foreground); }
-.project-markdown > * + * { margin-top: 1.35em; }
-.project-markdown :is(h1,h2,h3,h4,h5,h6) { font-weight: 700; letter-spacing: -.02em; line-height: 1.35; margin-top: 1.6em; }
-.project-markdown h1 { font-size: 2rem; }
-.project-markdown h2 { font-size: 1.6rem; }
-.project-markdown h3 { font-size: 1.3rem; }
-.project-markdown h4 { font-size: 1.1rem; }
+.project-markdown { max-width: 75ch; overflow-wrap: anywhere; font-family: var(--font-sans); font-size: .875rem; line-height: 1.75; }
+.project-markdown > * + * { margin-top: 1rem; }
+.project-markdown :is(h1,h2,h3,h4,h5,h6) { font-weight: 750; line-height: 1.3; margin-top: 1.75rem; }
+.project-markdown h1 { font-size: 1.75rem; }
+.project-markdown h2 { font-size: 1.4rem; }
+.project-markdown h3 { font-size: 1.15rem; }
 .project-markdown p { font-family: inherit; font-size: inherit; }
-.project-markdown strong { font-weight: 700; }
-.project-markdown ul { list-style: disc; padding-left: 1.6rem; }
-.project-markdown ol { list-style: decimal; padding-left: 1.6rem; }
-.project-markdown li + li { margin-top: .4em; }
-.project-markdown li::marker { color: var(--muted-foreground); }
-.project-markdown a { color: var(--ring); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.project-markdown a:hover { text-decoration-thickness: 2px; }
-.project-markdown blockquote { border-left: 3px solid var(--foreground); border-radius: .5rem; padding: 1rem 1.25rem; background: var(--muted); color: var(--muted-foreground); }
-.project-markdown hr { border: 0; border-top: 1px dashed var(--border); }
-.project-markdown pre { overflow-x: auto; border-radius: .75rem; padding: 1.25rem; background: var(--muted); font-size: .9em; line-height: 1.7; }
+.project-markdown ul { list-style: disc; padding-left: 1.5rem; }
+.project-markdown ol { list-style: decimal; padding-left: 1.5rem; }
+.project-markdown li + li { margin-top: .25rem; }
+.project-markdown a { text-decoration: underline; text-underline-offset: 3px; }
+.project-markdown blockquote { border-left: 2px solid var(--border); padding: .5rem 1rem; background: var(--muted); }
+.project-markdown pre { overflow-x: auto; border: 1px dashed var(--border); padding: 1rem; background: var(--muted); font-size: .8rem; }
 .project-markdown :is(pre, code) { font-family: var(--font-mono); }
-.project-markdown :not(pre) > code { background: var(--muted); border-radius: .375rem; padding: .15em .45em; font-size: .88em; }
-.project-markdown table { border-collapse: collapse; width: 100%; font-size: .95em; line-height: 1.6; }
-.project-markdown :is(th,td) { border: 1px dashed var(--border); padding: .6rem .9rem; text-align: left; }
-.project-markdown th { background: var(--muted); font-weight: 600; }
-.project-markdown img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: .75rem; }
+.project-markdown :not(pre) > code { background: var(--muted); padding: .1rem .3rem; font-size: .85em; }
+.project-markdown table { border-collapse: collapse; width: 100%; font-size: inherit; }
+.project-markdown :is(th,td) { border: 1px dashed var(--border); padding: .5rem .75rem; text-align: left; }
+.project-markdown img { max-width: 100%; height: auto; }
 @media (min-width: 768px) { .page-shell { padding-inline: 1.5rem; } }
 
 /* Experience copy uses the same Markdown rules at a compact scale. */

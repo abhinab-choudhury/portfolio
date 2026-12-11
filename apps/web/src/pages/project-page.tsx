@@ -55,7 +55,7 @@ export function ProjectPage() {
             <h1 className="break-words text-3xl font-extrabold tracking-tight">
               {project.project_title}
             </h1>
-            <p className="mt-3 leading-relaxed">
+            <p className="mt-3 max-w-prose leading-relaxed">
               {project.description}
             </p>
             <div className="mt-3 flex flex-wrap gap-4">

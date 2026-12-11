@@ -107,9 +107,10 @@ Full build-to-deployment walkthrough (Docker + VPS): [apps/tui/docs/GUIDE.md](./
 The `Sync GitHub contributions` GitHub Actions workflow imports public authored PRs
 into the existing Sanity `openSource` collection hourly. The website reads this
 content at runtime and refreshes it every minute; no per-PR deployment is needed.
-New records automatically appear only when merged, not drafts, and contributed to
-repositories owned by someone else. Open/closed/own-repository PRs are imported but
-hidden by default so you can optionally show them.
+Merged records appear automatically when contributed to repositories owned by
+someone else. Currently working PRs (status `open` or `in_progress`, including
+drafts) also appear, badged Open/WIP. Closed PRs stay hidden unless you set
+**Visibility override** to Always show in Studio.
 
 ### One-time activation
 

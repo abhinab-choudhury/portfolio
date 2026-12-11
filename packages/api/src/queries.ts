@@ -80,7 +80,7 @@ export async function getOpenSourceContributions(
   return client.fetch(
     `*[_type == "openSource" && show == true && visibility != "hide" &&
       (!defined(githubId) || githubAvailable == true) &&
-      (visibility == "show" || !defined(githubId) || githubEligible == true)]
+      (visibility == "show" || status in ["open", "in_progress"] || !defined(githubId) || githubEligible == true)]
       | order(coalesce(pinned, false) desc, coalesce(mergedAt, _createdAt) desc) {
       _id,
       org_name,
