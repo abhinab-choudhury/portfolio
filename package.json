@@ -12,7 +12,11 @@
     "studio:build": "turbo run build --filter=studio",
     "studio:deploy": "turbo run deploy --filter=studio",
     "web": "turbo run dev --filter=web",
-    "web:build": "turbo run build --filter=web"
+    "web:build": "turbo run build --filter=web",
+    "tui": "turbo run dev:local --filter=tui",
+    "tui:build": "turbo run build --filter=tui",
+    "tui:ssh": "turbo run dev:ssh --filter=tui",
+    "tui:test": "turbo run test --filter=tui"
   },
   "devDependencies": {
     "oxlint": "^1.71.0",

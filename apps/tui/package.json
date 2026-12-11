@@ -1,0 +1,39 @@
+{
+  "name": "tui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SSH portfolio TUI (terminal.shop-style): ssh tui.yourdomain.com",
+  "bin": {
+    "portfolio-tui": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev:local": "tsx src/cli.ts",
+    "dev:ssh": "tsx src/ssh/main.ts",
+    "start:local": "node --experimental-ffi dist/cli.js",
+    "start:ssh": "node --experimental-ffi dist/ssh/main.js",
+    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\"",
+    "lint": "oxlint src",
+    "check-types": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@opentui/core": "^0.9.17",
+    "@opentui/react": "^0.9.17",
+    "@opentui/ssh": "^0.9.17",
+    "@sanity/client": "^7.25.0",
+    "react": "^19.2.7"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^24.13.2",
+    "@types/react": "^19.2.17",
+    "oxlint": "^1.71.0",
+    "ssh2": "^1.17.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.2"
+  },
+  "engines": {
+    "node": ">=26.4.0"
+  }
+}

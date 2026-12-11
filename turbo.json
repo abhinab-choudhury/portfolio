@@ -17,6 +17,22 @@
       "cache": false,
       "persistent": true
     },
+    "dev:local": {
+      "cache": false,
+      "persistent": true
+    },
+    "dev:ssh": {
+      "cache": false,
+      "persistent": true
+    },
+    "start:ssh": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "cache": false
+    },
     "typegen": {
       "dependsOn": ["^typegen"],
       "cache": false
